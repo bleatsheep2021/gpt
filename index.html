@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NIGHT SHIFT: Exit Protocol</title>
+  <style>
+    :root {
+      --bg: #090b10;
+      --panel: #111620;
+      --text: #e6e8ee;
+      --muted: #9ca3b5;
+      --accent: #c84f4f;
+      --ok: #86efac;
+      --warn: #facc15;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #141a26, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.2rem;
+    }
+
+    .game-shell {
+      width: min(860px, 100%);
+      background: linear-gradient(180deg, #151c2b, var(--panel));
+      border: 1px solid #273044;
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+    }
+
+    header {
+      border-bottom: 1px solid #283248;
+      padding: 1rem 1.2rem;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      margin: 0;
+      letter-spacing: 0.04em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    main {
+      padding: 1.1rem 1.2rem 1.4rem;
+      display: grid;
+      gap: 1rem;
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .tag {
+      border: 1px solid #2d3a54;
+      border-radius: 999px;
+      padding: 0.3rem 0.6rem;
+      background: #0f1420;
+    }
+
+    #story {
+      line-height: 1.6;
+      background: #0c111a;
+      border: 1px solid #283248;
+      border-radius: 12px;
+      padding: 1rem;
+      min-height: 210px;
+      white-space: pre-wrap;
+    }
+
+    #choices {
+      display: grid;
+      gap: 0.6rem;
+    }
+
+    button {
+      text-align: left;
+      background: #151f2f;
+      color: var(--text);
+      border: 1px solid #2c3a57;
+      padding: 0.75rem 0.85rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: transform 0.08s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    button:hover { border-color: #526996; background: #1b2941; }
+    button:active { transform: translateY(1px); }
+
+    .ending {
+      border-left: 3px solid var(--accent);
+      padding-left: 0.8rem;
+      margin-top: 0.7rem;
+    }
+
+    .ending.good { border-color: var(--ok); }
+    .ending.neutral { border-color: var(--warn); }
+
+    .small {
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+  <section class="game-shell">
+    <header>
+      <div>
+        <h1>NIGHT SHIFT: EXIT PROTOCOL</h1>
+        <p class="subtitle">A realistic, story-driven escape from a compromised research lab.</p>
+      </div>
+      <p class="subtitle">Grounded in real lab operations</p>
+    </header>
+
+    <main>
+      <div class="stats">
+        <span class="tag" id="timeTag">Time: 22:40</span>
+        <span class="tag" id="stressTag">Stress: Low</span>
+        <span class="tag" id="evidenceTag">Evidence: None</span>
+      </div>
+
+      <article id="story"></article>
+      <section id="choices"></section>
+      <p class="small">No aliens. No secret serum. Just access logs, chain-of-custody forms, and one chance to leave alive.</p>
+    </main>
+  </section>
+
+  <script>
+    const state = {
+      time: "22:40",
+      stress: 0,
+      evidence: 0,
+      node: "intro"
+    };
+
+    const nodes = {
+      intro: {
+        text: `You are Mara Ionescu, facilities technician, midnight shift at Lattice Biologics.\n\nAt 22:40, the fire system reports a pressure fault in Lab 3C. Then your badge is remotely revoked. Your phone loses signal inside the reinforced concrete core. The overhead lights dim to emergency mode.\n\nThrough the corridor window, you see Dr. Halden lying beside a spill cart, conscious but unable to stand. He mouths two words: "Don't trust".` ,
+        choices: [
+          {
+            label: "Go to Dr. Halden first and assess him using first-aid protocol.",
+            next: "halden",
+            effect: () => { state.stress += 1; }
+          },
+          {
+            label: "Go to Security Operations and pull camera logs before they are overwritten.",
+            next: "security",
+            effect: () => { state.evidence += 1; }
+          }
+        ]
+      },
+
+      halden: {
+        text: `Halden's pupils are equal and reactive. No obvious bleeding. He says he inhaled cleaning solvent fumes when the ventilation switched modes. He keeps repeating that someone altered the pressure controls so the clean corridor and containment rooms equalized for 90 seconds.\n\nIn a BSL-2 facility, that doesn't cause cinematic outbreaks. It does create a compliance disaster and a perfect cover for data theft.`,
+        choices: [
+          {
+            label: "Stabilize Halden and escort him to Occupational Health.",
+            next: "clinic",
+            effect: () => { state.time = "22:56"; state.stress += 1; }
+          },
+          {
+            label: "Ask Halden for specifics: who had admin access to pressure controls?",
+            next: "name-drop",
+            effect: () => { state.evidence += 1; }
+          }
+        ]
+      },
+
+      security: {
+        text: `Security Ops is empty. One chair still spinning. The DVR rack shows active recording, but retention is set to 24 hours unless an incident flag is filed.\n\nYou can submit a digital incident marker right now, but it requires your supervisor PIN. You don't have it. You do have a hardware override key used for fire drills. Using it triggers an audit alert.`,
+        choices: [
+          {
+            label: "Use the override key. Preserve footage and trigger the audit.",
+            next: "footage",
+            effect: () => { state.evidence += 2; state.stress += 1; }
+          },
+          {
+            label: "Skip logs and head for the loading dock exit before lock sequence completes.",
+            next: "dock",
+            effect: () => { state.time = "22:49"; }
+          }
+        ]
+      },
+
+      clinic: {
+        text: `Occupational Health is locked from the inside. No answer. Halden grabs your sleeve and whispers: "Check the freezer manifest. If Batch 47 is gone, it's him."\n\nBatch 47 isn't a virus. It's a tumor-cell research line licensed for trial use. Worth millions, useless without provenance, and impossible to move legally without a documented cold chain.`,
+        choices: [
+          {
+            label: "Head to biostorage and verify the freezer manifest.",
+            next: "freezer",
+            effect: () => { state.time = "23:03"; state.evidence += 1; }
+          },
+          {
+            label: "Ignore the sample. Prioritize getting outside and calling emergency services.",
+            next: "parking",
+            effect: () => { state.stress += 1; }
+          }
+        ]
+      },
+
+      name-drop: {
+        text: `Halden says only two people can alter pressure controls after-hours: him and Chief Operations Officer Elias Voss. Halden hands you a folded calibration sheet with Voss's initials beside an unscheduled 22:31 adjustment.\n\nPaper still matters in labs because digital systems can be scrubbed. Ink can't be remotely deleted.`,
+        choices: [
+          {
+            label: "Take the sheet and go to Security Ops to secure corroborating footage.",
+            next: "security",
+            effect: () => { state.evidence += 1; }
+          },
+          {
+            label: "Take Halden with you and confront Voss in his office.",
+            next: "office",
+            effect: () => { state.stress += 2; }
+          }
+        ]
+      },
+
+      footage: {
+        text: `Audit alert sent. You have 12 minutes before corporate remote admins notice and can lock every internal door.\n\nThe playback shows Voss entering biostorage with a portable dry-shipper. He exits four minutes later. He is followed by a contract courier not listed on tonight's visitor log.`,
+        choices: [
+          {
+            label: "Print still frames and take the service stairwell to biostorage.",
+            next: "freezer",
+            effect: () => { state.time = "23:00"; state.evidence += 1; }
+          },
+          {
+            label: "Go straight to the loading dock and intercept the courier van.",
+            next: "dock",
+            effect: () => { state.stress += 1; }
+          }
+        ]
+      },
+
+      freezer: {
+        text: `Biostorage temperature logs are intact. Freezer B-12 reads open for 3 minutes at 22:36. Batch 47 slot is empty.\n\nOn the bench is a chain-of-custody form with the recipient field blank. Without that form, the sample is contraband in any court. With it, this is prosecutable theft. You hear footsteps in the corridor.`,
+        choices: [
+          {
+            label: "Grab the form, photograph the log screen, and take service stairs to parking level.",
+            next: "parking",
+            effect: () => { state.evidence += 2; state.time = "23:09"; }
+          },
+          {
+            label: "Hide inside the LN2 room and wait for whoever is coming.",
+            next: "ln2",
+            effect: () => { state.stress += 2; }
+          }
+        ]
+      },
+
+      office: {
+        text: `Voss's office door is ajar. His desktop is wiped, but a paper shred bin is overflowing with torn courier contracts. He calls your extension from an internal line: "Mara, this is above your pay grade. Walk out now and I make sure you're protected."\n\nHe sounds calm. Too calm.`,
+        choices: [
+          {
+            label: "Record the call, collect shred samples, then leave via parking level.",
+            next: "parking",
+            effect: () => { state.evidence += 2; state.stress += 1; }
+          },
+          {
+            label: "Confront him immediately in the executive corridor.",
+            next: "bad-end",
+            effect: () => { state.stress += 3; }
+          }
+        ]
+      },
+
+      dock: {
+        text: `At the loading dock, a white refrigerated van idles with no company marks. The driver scans a temporary QR badge against the gate reader.\n\nYou can trigger the dock lockdown from a red safety panel, but it will also seal you inside until police or fire command release it.`,
+        choices: [
+          {
+            label: "Trigger lockdown and call 911 from the hardline wall phone.",
+            next: "good-end",
+            effect: () => { state.evidence += 1; state.stress += 1; }
+          },
+          {
+            label: "Stay hidden, let the van leave, and focus on escaping alive.",
+            next: "neutral-end",
+            effect: () => { state.time = "23:14"; }
+          }
+        ]
+      },
+
+      parking: {
+        text: `The parking level smells like diesel and bleach. Your personal car has a boot on one wheel. Someone planned to delay you.\n\nThe emergency call box still has copper-line service. If you call now with evidence in hand, dispatch can route state police and force facility access under public safety law.`,
+        choices: [
+          {
+            label: "Call emergency services, report theft + safety breach, and wait in the lit stairwell.",
+            next: "good-end",
+            effect: () => { state.stress = Math.max(0, state.stress - 1); }
+          },
+          {
+            label: "Climb perimeter fence and disappear before anyone sees you.",
+            next: "neutral-end",
+            effect: () => { state.stress += 1; }
+          }
+        ]
+      },
+
+      ln2: {
+        text: `The LN2 room is loud enough to hide your breathing. Through the narrow window you see Voss and the courier arguing: "The manifest isn't signed." "Then forge it."\n\nYou capture 38 seconds of audio on your phone before Voss checks the room door.`,
+        choices: [
+          {
+            label: "Slip out through rear maintenance hall and reach the emergency call box.",
+            next: "good-end",
+            effect: () => { state.evidence += 2; }
+          },
+          {
+            label: "Wait longer to gather more proof.",
+            next: "bad-end",
+            effect: () => { state.stress += 2; }
+          }
+        ]
+      },
+
+      "good-end": {
+        text: `Blue lights flood the lot at 23:22. You hand officers the calibration sheet, chain-of-custody form, still frames, and recorded call.\n\nBy morning, state regulators freeze outbound shipments and seize access logs. No heroic explosion. No miracle antidote. Just evidence, procedure, and a witness who refused to look away.\n\nYou did not just escape the laboratory. You made sure the truth escaped with you.`,
+        ending: "Best Ending: Regulatory Hold",
+        tone: "good"
+      },
+
+      "neutral-end": {
+        text: `You get out through the old fence line and don't stop walking until sunrise. News breaks two days later: internal investigation, no arrests, "record-keeping irregularities."\n\nYou survived. But without hard evidence, the story is buried under legal language and NDAs.`,
+        ending: "Neutral Ending: Survivor",
+        tone: "neutral"
+      },
+
+      "bad-end": {
+        text: `By 23:18, your badge pings at a door you never reached. The report says you "left site voluntarily." Your messages go unanswered.\n\nIn this world, people rarely vanish because of monsters. They vanish because paperwork gets rewritten before dawn.`,
+        ending: "Dark Ending: Redacted",
+        tone: "bad"
+      }
+    };
+
+    const storyEl = document.getElementById("story");
+    const choicesEl = document.getElementById("choices");
+    const timeTag = document.getElementById("timeTag");
+    const stressTag = document.getElementById("stressTag");
+    const evidenceTag = document.getElementById("evidenceTag");
+
+    function stressLabel(value) {
+      if (value <= 1) return "Low";
+      if (value <= 3) return "Elevated";
+      return "Critical";
+    }
+
+    function evidenceLabel(value) {
+      if (value <= 0) return "None";
+      if (value <= 2) return "Partial";
+      return "Strong";
+    }
+
+    function render() {
+      const node = nodes[state.node];
+      if (!node) return;
+
+      timeTag.textContent = `Time: ${state.time}`;
+      stressTag.textContent = `Stress: ${stressLabel(state.stress)}`;
+      evidenceTag.textContent = `Evidence: ${evidenceLabel(state.evidence)}`;
+
+      storyEl.textContent = node.text;
+      choicesEl.innerHTML = "";
+
+      if (node.choices) {
+        node.choices.forEach(choice => {
+          const btn = document.createElement("button");
+          btn.textContent = choice.label;
+          btn.addEventListener("click", () => {
+            if (choice.effect) choice.effect();
+            state.node = choice.next;
+            render();
+          });
+          choicesEl.appendChild(btn);
+        });
+      } else if (node.ending) {
+        const ending = document.createElement("div");
+        ending.className = `ending ${node.tone || ""}`;
+        ending.textContent = node.ending;
+        choicesEl.appendChild(ending);
+
+        const restart = document.createElement("button");
+        restart.textContent = "Restart Shift";
+        restart.addEventListener("click", () => {
+          state.time = "22:40";
+          state.stress = 0;
+          state.evidence = 0;
+          state.node = "intro";
+          render();
+        });
+        choicesEl.appendChild(restart);
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
